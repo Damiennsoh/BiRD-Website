@@ -1,13 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Mail, Images, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
 const links = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/messages', label: 'Messages', icon: Mail },
+  { href: '/admin/donations', label: 'Donations', icon: CircleDollarSign },
+  { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
   { href: '/admin/assets', label: 'Media', icon: Images },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];

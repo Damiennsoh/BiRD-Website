@@ -7,6 +7,7 @@ const schema = z.object({
   email: z.string().trim().email().max(320),
   amount: z.coerce.number().positive().max(1_000_000),
   currency: z.enum(['GHS', 'USD']).default('GHS'),
+  campaign_id: z.string().uuid().optional(),
 });
 
 export async function POST(req: Request) {
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid donation details' }, { status: 400 });
     }
 
-    const { name, email, amount, currency } = parsed.data;
+    const { name, email, amount, currency, campaign_id } = parsed.data;
     const reference = `BIRDS_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
 
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
         currency,
         reference,
         callback_url: `${siteUrl}/donate?payment=success&reference=${reference}`,
-        metadata: { donor_name: name, cancel_action: `${siteUrl}/donate?payment=cancelled` },
+        metadata: { donor_name: name, campaign_id: campaign_id ?? null, cancel_action: `${siteUrl}/donate?payment=cancelled` },
       },
       {
         headers: {

@@ -32,15 +32,35 @@ export async function POST(req: Request) {
         return NextResponse.json({ received: true, duplicate: true });
       }
 
+      const campaignId = data.metadata?.campaign_id ?? null;
+      let validCampaignId: string | null = null;
+      if (campaignId) {
+        const { data: campaign } = await supabase
+          .from('campaigns')
+          .select('id')
+          .eq('id', campaignId)
+          .eq('is_active', true)
+          .maybeSingle();
+        validCampaignId = campaign?.id ?? null;
+      }
+
       const { error } = await supabase.from('donations').insert({
         paystack_reference: data.reference,
         amount: data.amount / 100,
         currency: data.currency,
         donor_name: data.metadata?.donor_name || data.customer?.email,
         donor_email: data.customer?.email,
+        campaign_id: validCampaignId,
         status: 'success',
       });
       if (error) throw error;
+
+      if (validCampaignId) {
+        await supabase.rpc('increment_campaign_amount', {
+          campaign_uuid: validCampaignId,
+          donation_amount: data.amount / 100,
+        });
+      }
     }
     return NextResponse.json({ received: true });
   } catch (e: any) {

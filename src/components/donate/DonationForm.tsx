@@ -11,18 +11,24 @@ const schema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   amount: z.coerce.number().min(1, 'Enter a valid amount'),
+  campaign_id: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
 
+interface CampaignOption {
+  id: string;
+  title: string;
+}
+
 const presets = [50, 100, 250, 500];
 
-export function DonationForm() {
+export function DonationForm({ campaigns = [] }: { campaigns?: CampaignOption[] }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: 100 },
+    defaultValues: { amount: 100, campaign_id: '' },
   });
 
   const onSubmit = async (data: FormData) => {
@@ -32,7 +38,13 @@ export function DonationForm() {
       const res = await fetch('/api/donate/initialize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, currency: 'GHS' }),
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          amount: data.amount,
+          currency: 'GHS',
+          ...(data.campaign_id ? { campaign_id: data.campaign_id } : {}),
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json.authorization_url) {
@@ -49,6 +61,20 @@ export function DonationForm() {
     <Card>
       <CardContent className="p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {campaigns.length > 0 && (
+            <div>
+              <label className="block text-sm font-medium mb-2">Designation (optional)</label>
+              <select
+                {...register('campaign_id')}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-birds-green"
+              >
+                <option value="">General fund</option>
+                {campaigns.map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <div>
             <label className="block text-sm font-medium mb-2">Your Name</label>
             <Input {...register('name')} placeholder="John Doe" />
