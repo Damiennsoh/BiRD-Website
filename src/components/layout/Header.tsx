@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
@@ -20,9 +21,14 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">
       <div className="container-custom flex items-center justify-between h-20">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-birds-green rounded-lg flex items-center justify-center text-white font-bold font-display">
-            B
-          </div>
+          <Image
+            src="/images/birds-logo.png"
+            alt="BiRDS — Basic Ideas for Rural Development and Sustainability"
+            width={48}
+            height={64}
+            priority
+            className="h-14 w-auto object-contain"
+          />
           <div>
             <div className="font-display font-bold text-birds-green-dark text-lg leading-tight">BiRDS</div>
             <div className="text-xs text-gray-500 leading-tight">Rural Development</div>
