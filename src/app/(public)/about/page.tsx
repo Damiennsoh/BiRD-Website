@@ -19,7 +19,7 @@ export default async function AboutPage() {
         <div className="container-custom max-w-4xl">
           <div className="prose prose-lg max-w-none">
             <p className="text-lg text-gray-700 leading-relaxed mb-8">
-              Rooted in Fumbisi and serving rural settlements across the Builsa South Traditional Area, BiRDS bridges community trust with structured technical partnership. We work directly with traditional leaders, women's groups, youth, smallholder farmers, and Persons with Disabilities (PWDs).
+              Rooted in Fumbisi and serving rural settlements across the Builsa South Traditional Area, BiRDS bridges community trust with structured technical partnership. We work directly with traditional leaders, women&apos;s groups, youth, smallholder farmers, and Persons with Disabilities (PWDs).
             </p>
 
             <div className="grid md:grid-cols-2 gap-8 my-12">

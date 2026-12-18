@@ -13,6 +13,13 @@ interface Message {
   created_at: string;
 }
 
+const messageDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 export function MessagesTable({ messages }: { messages: Message[] }) {
   const router = useRouter();
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -44,18 +51,15 @@ export function MessagesTable({ messages }: { messages: Message[] }) {
           <tbody>
             {messages.map((m) => (
               <Fragment key={m.id}>
-                <tr
-                  className="border-t hover:bg-gray-50 cursor-pointer"
-                  onClick={() => setExpandedId(expandedId === m.id ? null : m.id)}
-                >
+                <tr className="border-t hover:bg-gray-50">
                   <td className="p-4">
                     <div className="font-medium">{m.name}</div>
                     <div className="text-sm text-gray-500">{m.email}</div>
                   </td>
                   <td className="p-4 text-sm">{m.subject || '(No subject)'}</td>
-                  <td className="p-4 text-sm text-gray-600">{new Date(m.created_at).toLocaleDateString()}</td>
+                  <td className="p-4 text-sm text-gray-600"><time dateTime={m.created_at}>{messageDateFormatter.format(new Date(m.created_at))}</time></td>
                   <td className="p-4"><Badge variant={m.is_read ? 'default' : 'warning'}>{m.is_read ? 'Read' : 'Unread'}</Badge></td>
-                  <td className="p-4" onClick={(e) => e.stopPropagation()}>
+                  <td className="p-4">
                     <div className="flex items-center gap-3">
                       {!m.is_read && (
                         <button
@@ -66,7 +70,14 @@ export function MessagesTable({ messages }: { messages: Message[] }) {
                           {pendingId === m.id ? 'Saving...' : 'Mark read'}
                         </button>
                       )}
-                      <span className="text-xs text-gray-400">{expandedId === m.id ? 'Hide' : 'View'}</span>
+                      <button
+                        type="button"
+                        aria-expanded={expandedId === m.id}
+                        onClick={() => setExpandedId(expandedId === m.id ? null : m.id)}
+                        className="text-sm font-medium text-birds-green hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        {expandedId === m.id ? 'Close' : 'Open'}
+                      </button>
                     </div>
                   </td>
                 </tr>

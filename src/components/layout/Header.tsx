@@ -10,6 +10,8 @@ const navLinks = [
   { href: '/about', label: 'About' },
   { href: '/programs', label: 'Programs' },
   { href: '/projects', label: 'Projects' },
+  { href: '/gallery', label: 'Gallery' },
+  { href: '/resources', label: 'Resources' },
   { href: '/get-involved', label: 'Get Involved' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -18,7 +20,7 @@ export function Header({ isAdmin }: { isAdmin: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const adminLink = {
     href: isAdmin ? '/admin/dashboard' : '/admin/login',
-    label: isAdmin ? 'Admin' : 'Admin Login',
+    label: isAdmin ? 'Admin' : 'Login',
   };
 
   return (
@@ -39,7 +41,7 @@ export function Header({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden xl:flex items-center gap-5">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className="text-gray-700 hover:text-birds-green font-medium transition">
               {link.label}
@@ -56,7 +58,7 @@ export function Header({ isAdmin }: { isAdmin: boolean }) {
 
         <Link
           href={adminLink.href}
-          className="lg:hidden rounded-md border-2 border-birds-green px-3 py-2 text-sm font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+          className="xl:hidden rounded-md border-2 border-birds-green px-3 py-2 text-sm font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
         >
           {adminLink.label}
         </Link>
@@ -64,7 +66,7 @@ export function Header({ isAdmin }: { isAdmin: boolean }) {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2"
+          className="xl:hidden p-2"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
         >

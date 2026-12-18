@@ -24,6 +24,8 @@ export async function Footer() {
             <li><Link href="/about" className="text-gray-300 hover:text-white">About Us</Link></li>
             <li><Link href="/programs" className="text-gray-300 hover:text-white">Programs</Link></li>
             <li><Link href="/projects" className="text-gray-300 hover:text-white">Projects</Link></li>
+            <li><Link href="/gallery" className="text-gray-300 hover:text-white">Gallery</Link></li>
+            <li><Link href="/resources" className="text-gray-300 hover:text-white">Resources</Link></li>
             <li><Link href="/donate" className="text-gray-300 hover:text-white">Donate</Link></li>
           </ul>
         </div>

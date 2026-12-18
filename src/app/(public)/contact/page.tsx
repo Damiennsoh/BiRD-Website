@@ -15,7 +15,7 @@ export default async function ContactPage() {
       <section className="bg-birds-cream py-16">
         <div className="container-custom">
           <h1 className="font-display text-4xl md:text-5xl font-bold text-birds-green-dark mb-4">Contact Us</h1>
-          <p className="text-lg text-gray-700">We'd love to hear from you.</p>
+          <p className="text-lg text-gray-700">We&apos;d love to hear from you.</p>
         </div>
       </section>
       <section className="section-padding">

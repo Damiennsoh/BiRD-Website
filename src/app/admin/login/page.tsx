@@ -46,7 +46,7 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-birds-cream p-4">
       <form onSubmit={handleLogin} className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md space-y-4">
-        <h1 className="font-display text-2xl font-bold text-birds-green-dark text-center">BiRDS Admin</h1>
+        <h1 className="font-display text-2xl font-bold text-birds-green-dark text-center">Login</h1>
         <label className="sr-only" htmlFor="admin-email">Email</label>
         <Input
           id="admin-email"
@@ -68,7 +68,7 @@ export default function AdminLogin() {
           required
         />
         {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
-        <Button type="submit" disabled={loading} className="w-full">{loading ? 'Signing in...' : 'Sign In'}</Button>
+        <Button type="submit" disabled={loading} className="w-full">{loading ? 'Logging in...' : 'Log in'}</Button>
       </form>
     </div>
   );
