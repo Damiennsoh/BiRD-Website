@@ -37,13 +37,18 @@ export function AdminSidebar() {
             <link.icon size={20} /> {link.label}
           </Link>
         ))}
-        <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 mt-8">
-          <Home size={20} /> View Website
+      </nav>
+      <div className="absolute inset-x-4 bottom-4 flex flex-col gap-2">
+        <Link
+          href="/"
+          className="flex items-center justify-center gap-2 rounded-lg bg-birds-gold px-4 py-3 font-semibold text-birds-green-dark transition hover:bg-yellow-500"
+        >
+          <Home size={18} /> View Website
         </Link>
         <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 w-full text-left">
           <LogOut size={20} /> Sign Out
         </button>
-      </nav>
+      </div>
     </aside>
   );
 }

@@ -32,8 +32,11 @@ export function AdminMobileNav() {
       <div className="flex items-center justify-between px-4 py-3">
         <span className="font-display font-bold">BiRDS Admin</span>
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-1 text-sm text-gray-200 hover:text-white">
-            <Home size={15} /> Site
+          <Link
+            href="/"
+            className="flex items-center gap-1 rounded-md bg-birds-gold px-2.5 py-1.5 text-sm font-semibold text-birds-green-dark hover:bg-yellow-500"
+          >
+            <Home size={15} /> View Site
           </Link>
           <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-200 hover:text-white">
             <LogOut size={16} /> Sign out
