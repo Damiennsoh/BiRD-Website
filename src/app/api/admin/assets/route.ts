@@ -1,5 +1,6 @@
 import { del, put } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminUser } from '@/lib/auth';
@@ -35,6 +36,14 @@ const FILE_EXTENSIONS: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
 };
 const DOCUMENT_TYPES: ReadonlySet<string> = new Set(ALLOWED_TYPES.resource);
+
+// Purge any cached render/route data for the pages that list public assets so
+// newly added or removed files are reflected immediately, without a hard refresh.
+function revalidatePublicAssetPages() {
+  revalidatePath('/');
+  revalidatePath('/gallery');
+  revalidatePath('/resources');
+}
 
 const uploadSchema = z.object({
   asset_type: z.enum(['gallery', 'resource']),
@@ -149,6 +158,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'The upload could not be added to the library.' }, { status: 500 });
     }
 
+    revalidatePublicAssetPages();
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error('[assets] Upload failed:', error);
@@ -213,5 +223,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: 'The asset is no longer public, but its library entry could not be removed.' }, { status: 500 });
   }
 
+  revalidatePublicAssetPages();
   return NextResponse.json({ success: true });
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_noStore as noStore } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type AssetType = 'gallery' | 'resource';
@@ -21,6 +22,7 @@ const ASSET_FIELDS =
   'id, asset_type, title, description, url, pathname, file_name, content_type, size_bytes, is_published, created_at';
 
 export async function getPublishedAssets(type: AssetType): Promise<PublicAsset[]> {
+  noStore();
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('public_assets')
@@ -38,6 +40,7 @@ export async function getPublishedAssets(type: AssetType): Promise<PublicAsset[]
 }
 
 export async function getAllAssets(): Promise<PublicAsset[]> {
+  noStore();
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('public_assets')

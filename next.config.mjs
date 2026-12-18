@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Disable the client-side Router Cache staleness for dynamic routes.
+    // Without this, `force-dynamic` pages (gallery, resources, home) are still
+    // served from the <Link> prefetch cache for up to 30s, so uploaded photos or
+    // documents appear "stale" and only a hard refresh reveals them.
+    staleTimes: { dynamic: 0 },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.paystack.com' },
