@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { isAdminUser } from '@/lib/admin';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -45,6 +47,12 @@ export default function AdminLogin() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-birds-cream p-4">
+      <Link
+        href="/"
+        className="absolute top-6 left-6 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-birds-green transition"
+      >
+        <ArrowLeft size={16} /> Back to homepage
+      </Link>
       <form onSubmit={handleLogin} className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md space-y-4">
         <h1 className="font-display text-2xl font-bold text-birds-green-dark text-center">Login</h1>
         <label className="sr-only" htmlFor="admin-email">Email</label>
