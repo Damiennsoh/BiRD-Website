@@ -16,7 +16,10 @@ export function MobileNav({ open, onClose, links }: MobileNavProps) {
             {link.label}
           </Link>
         ))}
-        <Link href="/donate" onClick={onClose} className="btn-primary text-center mt-4">
+        <Link href="/get-involved" onClick={onClose} className="btn-gold mt-4 text-center">
+          Partner with us
+        </Link>
+        <Link href="/donate" onClick={onClose} className="btn-primary text-center">
           Donate Now
         </Link>
       </nav>

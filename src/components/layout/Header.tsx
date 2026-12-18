@@ -7,13 +7,13 @@ import { MobileNav } from './MobileNav';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/programs', label: 'Programs' },
+  { href: '/about', label: 'About us' },
+  { href: '/programs', label: 'Programmes' },
   { href: '/projects', label: 'Projects' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/resources', label: 'Resources' },
-  { href: '/get-involved', label: 'Get Involved' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/get-involved', label: 'Get involved' },
+  { href: '/contact', label: 'Contact us' },
 ];
 
 export function Header({ isAdmin }: { isAdmin: boolean }) {
@@ -41,19 +41,20 @@ export function Header({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </Link>
 
-        <nav className="hidden xl:flex items-center gap-5">
+        <nav className="hidden xl:flex items-center gap-4">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-gray-700 hover:text-birds-green font-medium transition">
+            <Link key={link.href} href={link.href} className="text-sm text-gray-700 hover:text-birds-green font-medium transition">
               {link.label}
             </Link>
           ))}
           <Link
             href={adminLink.href}
-            className="rounded-lg border-2 border-birds-green px-4 py-2 font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+            className="rounded-lg border-2 border-birds-green px-3 py-2 text-sm font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
           >
             {adminLink.label}
           </Link>
-          <Link href="/donate" className="btn-primary">Donate</Link>
+          <Link href="/get-involved" className="btn-gold px-5 py-2.5 text-sm">Partner with us</Link>
+          <Link href="/donate" className="btn-primary px-5 py-2.5 text-sm">Donate</Link>
         </nav>
 
         <Link

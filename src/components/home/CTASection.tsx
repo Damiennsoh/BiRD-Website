@@ -1,18 +1,27 @@
 import Link from 'next/link';
+import { Sparkles } from 'lucide-react';
+import { getSiteSettings } from '@/lib/settings';
 
-export function CTASection() {
+export async function CTASection() {
+  const s = await getSiteSettings();
+  const primaryEmail = s.contact_email || 'info@birdsghana.org';
+
   return (
-    <section className="py-20 bg-birds-green-dark text-white">
-      <div className="container-custom text-center max-w-3xl">
-        <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">Together for a Resilient Builsa South</h2>
-        <p className="text-lg text-gray-200 mb-8">
-          When we empower a community to protect its children and care for its land, we secure sustainable development for generations.
+    <section className="section-padding bg-white">
+      <div className="container-custom max-w-3xl text-center">
+        <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> Send us a message</p>
+        <h2 className="mt-4 font-display text-3xl font-bold text-birds-green-dark md:text-4xl">
+          We&apos;re just a message away
+        </h2>
+        <p className="mt-6 text-gray-600">
+          <a href={`mailto:${primaryEmail}`} className="font-medium hover:text-birds-green-dark">{primaryEmail}</a>
+          <span className="mx-2 text-gray-400">|</span>
+          <a href="mailto:birds.builsasouth@gmail.com" className="font-medium hover:text-birds-green-dark">
+            birds.builsasouth@gmail.com
+          </a>
         </p>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <Link href="/donate" className="btn-secondary">Support Our Work</Link>
-          <Link href="/contact" className="bg-white/10 backdrop-blur border-2 border-white text-white hover:bg-white hover:text-birds-green-dark font-semibold px-6 py-3 rounded-lg transition">
-            Get in Touch
-          </Link>
+        <div className="mt-8">
+          <Link href="/contact" className="btn-gold">Contact us</Link>
         </div>
       </div>
     </section>

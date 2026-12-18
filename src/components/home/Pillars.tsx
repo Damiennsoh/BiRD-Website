@@ -1,40 +1,58 @@
-import { TrendingUp, Heart, Leaf } from 'lucide-react';
+import Image from 'next/image';
+import { Sparkles } from 'lucide-react';
+import { generatedImage } from '@/lib/images';
 
-const pillars = [
+const impacts = [
   {
-    icon: TrendingUp,
-    title: 'Economic Resilience',
-    description: 'Empowering women and youth through Savings for Transformation (S4T), DreamSave digital ledgers, and micro-enterprises in shea, rice, and local raw materials.',
+    title: 'Economic resilience',
+    description: 'Savings groups, DreamSave and women-led micro-enterprises.',
+    image: generatedImage(
+      'Group of rural African women in colourful dresses sitting in a circle under a tree during a community savings group meeting in northern Ghana, holding notebooks, warm afternoon light, documentary photography',
+    ),
   },
   {
-    icon: Heart,
-    title: 'Child Well-Being',
-    description: 'Mobilizing Community Child Protection Committees (CCPCs) to combat early marriage, school dropout, and child labor in rural areas.',
+    title: 'Child well-being',
+    description: 'Child Protection Committees and school retention.',
+    image: generatedImage(
+      'African schoolchildren in uniforms reading books together in a bright classroom in rural Ghana, smiling, natural light, documentary photography',
+    ),
   },
   {
-    icon: Leaf,
-    title: 'Climate & WASH',
-    description: 'Promoting conservation farming, landscape restoration, bushfire control, and safe drinking water access in Open Defecation Free environments.',
+    title: 'Climate and WASH',
+    description: 'Conservation farming and safe drinking water.',
+    image: generatedImage(
+      'Rural African smallholder farmers standing beside a green field and a hand water pump in northern Ghana, clear sky, documentary photography',
+    ),
   },
 ];
 
 export function Pillars() {
   return (
-    <section className="section-padding">
+    <section className="section-padding bg-birds-cream">
       <div className="container-custom">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-birds-green-dark mb-4">Our Strategic Pillars</h2>
-          <p className="text-gray-600">Driving community-led development through sustainable programs and interventions.</p>
+        <div className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> What we do</p>
+          <h2 className="mt-4 font-display text-3xl font-bold text-birds-green-dark md:text-4xl">
+            Our impact: changing lives together
+          </h2>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {pillars.map((pillar) => (
-            <div key={pillar.title} className="bg-white p-8 rounded-2xl border border-gray-100 hover:shadow-xl transition-shadow">
-              <div className="w-14 h-14 bg-birds-green/10 rounded-xl flex items-center justify-center mb-6">
-                <pillar.icon className="text-birds-green" size={28} />
+        <div className="grid gap-8 md:grid-cols-3">
+          {impacts.map((item) => (
+            <article key={item.title} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+              <Image
+                src={item.image}
+                alt={item.title}
+                width={800}
+                height={600}
+                unoptimized
+                sizes="(min-width: 768px) 33vw, 100vw"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="p-6 text-center">
+                <h3 className="font-display text-lg font-bold text-birds-green-dark">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.description}</p>
               </div>
-              <h3 className="font-display text-xl font-bold mb-3 text-birds-green-dark">{pillar.title}</h3>
-              <p className="text-gray-600 leading-relaxed">{pillar.description}</p>
-            </div>
+            </article>
           ))}
         </div>
       </div>

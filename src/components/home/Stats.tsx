@@ -1,22 +1,19 @@
 const stats = [
-  { value: '70+', label: 'Communities Reached' },
-  { value: '1500+', label: 'Individuals Mobilized' },
-  { value: '800+', label: 'S4T Groups Formed' },
-  { value: '70%', label: 'Women Representation' },
+  { value: '70+', label: 'communities reached' },
+  { value: '70%', label: 'women representation in S4T' },
+  { value: '100%', label: 'community-led ownership' },
 ];
 
 export function Stats() {
   return (
-    <section className="py-16 bg-birds-cream">
-      <div className="container-custom">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="font-display text-4xl md:text-5xl font-bold text-birds-green mb-2">{stat.value}</div>
-              <div className="text-gray-600 text-sm md:text-base">{stat.label}</div>
-            </div>
-          ))}
-        </div>
+    <section className="bg-birds-teal py-14 text-white">
+      <div className="container-custom grid gap-8 text-center sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label}>
+            <div className="font-display text-4xl font-bold md:text-5xl">{stat.value}</div>
+            <div className="mt-2 text-sm text-white/80 md:text-base">{stat.label}</div>
+          </div>
+        ))}
       </div>
     </section>
   );

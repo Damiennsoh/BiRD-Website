@@ -33,4 +33,10 @@
   .btn-outline {
     @apply border-2 border-birds-green text-birds-green hover:bg-birds-green hover:text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200;
   }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-birds-amber px-6 py-3 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-birds-amber-dark hover:shadow-md;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-birds-amber;
+  }
 }

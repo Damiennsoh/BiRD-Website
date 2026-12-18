@@ -12,6 +12,7 @@ const nextConfig = {
       { protocol: 'https', hostname: '**.paystack.com' },
       { protocol: 'https', hostname: '**.supabase.co' },
       { protocol: 'https', hostname: '**.public.blob.vercel-storage.com' },
+      { protocol: 'https', hostname: 'coresg-normal.trae.ai' },
     ],
   },
   async headers() {
