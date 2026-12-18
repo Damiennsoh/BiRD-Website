@@ -15,14 +15,12 @@ export function GallerySection({ assets }: { assets: PublicAsset[] }) {
             <h2 className="mt-2 font-display text-3xl font-bold text-birds-green-dark md:text-4xl">Stories from our work</h2>
             <p className="mt-3 max-w-2xl text-gray-600">A closer look at the people and partnerships moving rural communities forward.</p>
           </div>
-          {assets.length > 4 && (
-            <Link
-              href="/gallery"
-              className="inline-flex w-fit items-center gap-2 rounded-lg border-2 border-birds-green px-5 py-3 font-semibold text-birds-green transition hover:bg-birds-green hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              View more photos <ArrowRight aria-hidden="true" size={18} />
-            </Link>
-          )}
+          <Link
+            href="/gallery"
+            className="inline-flex w-fit items-center gap-2 rounded-lg border-2 border-birds-green px-5 py-3 font-semibold text-birds-green transition hover:bg-birds-green hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            View all photos <ArrowRight aria-hidden="true" size={18} />
+          </Link>
         </div>
 
         {featuredAssets.length > 0 ? (
