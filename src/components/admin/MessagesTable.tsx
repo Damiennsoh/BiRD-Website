@@ -62,7 +62,12 @@ export function MessagesTable({ messages }: { messages: Message[] }) {
                     <div className="font-medium">{m.name}</div>
                     <div className="text-sm text-gray-500">{m.email}</div>
                   </td>
-                  <td className="p-4 text-sm">{m.subject || '(No subject)'}</td>
+                  <td className="p-4 text-sm">
+                    <div>{m.subject || '(No subject)'}</div>
+                    <div className="mt-1 max-w-xs truncate text-xs text-gray-500">
+                      {m.message_body.length > 120 ? `${m.message_body.slice(0, 120)}…` : m.message_body}
+                    </div>
+                  </td>
                   <td className="p-4 text-sm text-gray-600"><time dateTime={m.created_at}>{messageDateFormatter.format(new Date(m.created_at))}</time></td>
                   <td className="p-4"><Badge variant={m.is_read ? 'default' : 'warning'}>{m.is_read ? 'Read' : 'Unread'}</Badge></td>
                   <td className="p-4">
