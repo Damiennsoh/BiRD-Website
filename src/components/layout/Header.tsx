@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
@@ -13,16 +14,25 @@ const navLinks = [
   { href: '/contact', label: 'Contact' },
 ];
 
-export function Header() {
+export function Header({ isAdmin }: { isAdmin: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const adminLink = {
+    href: isAdmin ? '/admin/dashboard' : '/admin/login',
+    label: isAdmin ? 'Admin' : 'Admin Login',
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">
       <div className="container-custom flex items-center justify-between h-20">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-birds-green rounded-lg flex items-center justify-center text-white font-bold font-display">
-            B
-          </div>
+          <Image
+            src="/images/birds-logo.png"
+            alt="BiRDS — Basic Ideas for Rural Development and Sustainability"
+            width={48}
+            height={64}
+            priority
+            className="h-14 w-auto object-contain"
+          />
           <div>
             <div className="font-display font-bold text-birds-green-dark text-lg leading-tight">BiRDS</div>
             <div className="text-xs text-gray-500 leading-tight">Rural Development</div>
@@ -35,15 +45,38 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href={adminLink.href}
+            className="rounded-lg border-2 border-birds-green px-4 py-2 font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+          >
+            {adminLink.label}
+          </Link>
           <Link href="/donate" className="btn-primary">Donate</Link>
         </nav>
 
-        <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-2">
+        <Link
+          href={adminLink.href}
+          className="lg:hidden rounded-md border-2 border-birds-green px-3 py-2 text-sm font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+        >
+          {adminLink.label}
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="lg:hidden p-2"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+        >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} links={navLinks} />
+      <MobileNav
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        links={navLinks}
+      />
     </header>
   );
 }

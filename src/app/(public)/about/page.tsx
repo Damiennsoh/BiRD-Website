@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { getSiteSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
@@ -56,6 +57,38 @@ export default async function AboutPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-birds-cream section-padding">
+        <div className="container-custom max-w-6xl">
+          <div className="mb-10 max-w-2xl">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-birds-green">People behind the work</p>
+            <h2 className="font-display text-3xl font-bold text-birds-green-dark md:text-4xl">Meet the team</h2>
+            <p className="mt-4 text-gray-700 leading-relaxed">
+              Our work is led by local leadership and carried forward with community members, facilitators, and partners across Builsa South.
+            </p>
+          </div>
+          <div className="grid items-center gap-8 overflow-hidden rounded-2xl bg-white shadow-sm md:grid-cols-[1.2fr_1fr]">
+            <Image
+              src="/images/team-workshop.jpg"
+              alt="BiRDS community members gathered during a local workshop"
+              width={1000}
+              height={667}
+              className="h-full min-h-64 w-full object-cover"
+              sizes="(min-width: 768px) 55vw, 100vw"
+            />
+            <div className="p-8 md:p-10">
+              <h3 className="font-display text-2xl font-bold text-birds-green-dark">Saeed Jafar M.</h3>
+              <p className="mt-1 font-semibold text-birds-green">Executive Director</p>
+              <p className="mt-5 leading-relaxed text-gray-700">
+                Saeed leads BiRDS&apos; community-based work to strengthen livelihoods, support child wellbeing, and build sustainable rural communities.
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-gray-500">
+                BiRDS works alongside local facilitators, traditional leaders, women&apos;s groups, youth, farmers, and community partners throughout Builsa South.
+              </p>
             </div>
           </div>
         </div>
