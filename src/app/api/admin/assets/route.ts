@@ -8,17 +8,33 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_FILE_SIZE = 4 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = {
   gallery: ['image/jpeg', 'image/png', 'image/webp'],
-  resource: ['application/pdf'],
+  resource: [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  ],
 } as const;
 const FILE_EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
   'application/pdf': 'pdf',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
 };
+const DOCUMENT_TYPES: ReadonlySet<string> = new Set(ALLOWED_TYPES.resource);
 
 const uploadSchema = z.object({
   asset_type: z.enum(['gallery', 'resource']),
@@ -52,6 +68,14 @@ async function hasValidSignature(file: File, contentType: string): Promise<boole
   if (contentType === 'application/pdf') {
     return bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d;
   }
+  const isZipContainer = ['docx', 'xlsx', 'pptx'].includes(FILE_EXTENSIONS[contentType] ?? '');
+  if (isZipContainer) {
+    return bytes[0] === 0x50 && bytes[1] === 0x4b;
+  }
+  const isOleContainer = ['doc', 'xls', 'ppt'].includes(FILE_EXTENSIONS[contentType] ?? '');
+  if (isOleContainer) {
+    return bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;
+  }
   return false;
 }
 
@@ -80,8 +104,13 @@ export async function POST(request: Request) {
 
   const { asset_type: assetType, title, description } = parsed.data;
   const allowedTypes = ALLOWED_TYPES[assetType] as readonly string[];
-  if (!allowedTypes.includes(file.type) || file.size === 0 || file.size > MAX_FILE_SIZE) {
-    return NextResponse.json({ error: 'Gallery photos must be JPEG, PNG, or WebP. Resources must be PDF files no larger than 4 MiB.' }, { status: 400 });
+  const maxSize = DOCUMENT_TYPES.has(file.type) ? MAX_DOCUMENT_SIZE : MAX_IMAGE_SIZE;
+  if (!allowedTypes.includes(file.type) || file.size === 0 || file.size > maxSize) {
+    return NextResponse.json({
+      error: assetType === 'gallery'
+        ? 'Gallery photos must be JPEG, PNG, or WebP images no larger than 4 MiB.'
+        : 'Resources must be PDF, Word, Excel, or PowerPoint files no larger than 10 MiB.',
+    }, { status: 400 });
   }
   if (!(await hasValidSignature(file, file.type))) {
     return NextResponse.json({ error: 'The selected file content does not match its file type.' }, { status: 400 });
@@ -96,7 +125,7 @@ export async function POST(request: Request) {
       addRandomSuffix: false,
       allowOverwrite: false,
       contentType: file.type,
-      maximumSizeInBytes: MAX_FILE_SIZE,
+      maximumSizeInBytes: maxSize,
     });
 
     const supabase = createAdminClient();

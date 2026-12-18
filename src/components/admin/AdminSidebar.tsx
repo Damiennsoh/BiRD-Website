@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, Home, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
 
 const links = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -20,6 +21,7 @@ export function AdminSidebar() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    toast.success('Signed out.');
     router.push('/admin/login');
     router.refresh();
   };
@@ -35,7 +37,10 @@ export function AdminSidebar() {
             <link.icon size={20} /> {link.label}
           </Link>
         ))}
-        <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 w-full text-left mt-8">
+        <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 mt-8">
+          <Home size={20} /> View Website
+        </Link>
+        <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 w-full text-left">
           <LogOut size={20} /> Sign Out
         </button>
       </nav>

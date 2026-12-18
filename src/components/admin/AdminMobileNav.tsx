@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, Home, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 const links = [
@@ -21,6 +22,7 @@ export function AdminMobileNav() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    toast.success('Signed out.');
     router.push('/admin/login');
     router.refresh();
   };
@@ -29,9 +31,14 @@ export function AdminMobileNav() {
     <div className="md:hidden sticky top-0 z-40 bg-birds-green-dark text-white">
       <div className="flex items-center justify-between px-4 py-3">
         <span className="font-display font-bold">BiRDS Admin</span>
-        <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-200 hover:text-white">
-          <LogOut size={16} /> Sign out
-        </button>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-1 text-sm text-gray-200 hover:text-white">
+            <Home size={15} /> Site
+          </Link>
+          <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-200 hover:text-white">
+            <LogOut size={16} /> Sign out
+          </button>
+        </div>
       </div>
       <nav className="flex gap-1 px-2 pb-2 overflow-x-auto">
         {links.map((link) => (

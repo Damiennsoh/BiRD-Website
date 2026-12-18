@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 const schema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -32,9 +33,11 @@ export function ContactForm() {
       });
       if (!res.ok) throw new Error();
       setStatus('success');
+      toast.success("Message sent! We'll get back to you soon.");
       reset();
     } catch {
       setStatus('error');
+      toast.error('Failed to send. Please try again.');
     }
   };
 

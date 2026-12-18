@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { toast } from 'sonner';
 
 const schema = z.object({
   name: z.string().min(2),
@@ -53,7 +54,9 @@ export function DonationForm({ campaigns = [] }: { campaigns?: CampaignOption[] 
       window.location.href = json.authorization_url;
     } catch (e: any) {
       setStatus('error');
-      setErrorMsg(e?.message || 'Failed to initialize payment. Please try again.');
+      const message = e?.message || 'Failed to initialize payment. Please try again.';
+      setErrorMsg(message);
+      toast.error(message);
     }
   };
 

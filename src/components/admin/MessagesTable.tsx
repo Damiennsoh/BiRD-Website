@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
 interface Message {
@@ -29,7 +30,12 @@ export function MessagesTable({ messages }: { messages: Message[] }) {
     setPendingId(id);
     try {
       const res = await fetch(`/api/admin/messages/${id}`, { method: 'PATCH' });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        toast.success('Message marked as read.');
+        router.refresh();
+      } else {
+        toast.error('Failed to update message.');
+      }
     } finally {
       setPendingId(null);
     }

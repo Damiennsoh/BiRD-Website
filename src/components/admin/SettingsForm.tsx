@@ -3,10 +3,14 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 const fields = [
+  { key: 'hero_badge', label: 'Hero Badge Text', type: 'text' },
   { key: 'hero_title', label: 'Hero Title', type: 'text' },
-  { key: 'hero_subtitle', label: 'Hero Subtitle', type: 'text' },
+  { key: 'hero_subtitle', label: 'Hero Subtitle', type: 'textarea' },
+  { key: 'hero_image_url', label: 'Hero Image URL', type: 'text' },
+  { key: 'hero_image_caption', label: 'Hero Image Caption', type: 'text' },
   { key: 'mission_statement', label: 'Mission Statement', type: 'textarea' },
   { key: 'vision_statement', label: 'Vision Statement', type: 'textarea' },
   { key: 'contact_email', label: 'Contact Email', type: 'email' },
@@ -17,13 +21,9 @@ const fields = [
 export function SettingsForm({ initialSettings }: { initialSettings: Record<string, string> }) {
   const [values, setValues] = useState(initialSettings);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState('');
 
   const handleSave = async () => {
     setSaving(true);
-    setSaved(false);
-    setError('');
     try {
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
@@ -32,10 +32,9 @@ export function SettingsForm({ initialSettings }: { initialSettings: Record<stri
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to save settings');
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      toast.success('Settings saved successfully.');
     } catch (e: any) {
-      setError(e?.message || 'Failed to save settings');
+      toast.error(e?.message || 'Failed to save settings');
     } finally {
       setSaving(false);
     }
@@ -55,8 +54,6 @@ export function SettingsForm({ initialSettings }: { initialSettings: Record<stri
       ))}
       <div className="flex items-center gap-4">
         <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save Changes'}</Button>
-        {saved && <span className="text-green-600 text-sm">✓ Saved successfully</span>}
-        {error && <span className="text-red-500 text-sm">{error}</span>}
       </div>
     </div>
   );

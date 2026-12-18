@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
 import type { Campaign } from '@/lib/campaigns';
 
 export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campaign[] }) {
@@ -33,10 +34,11 @@ export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campai
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to create campaign');
+      toast.success(`Campaign "${title}" created.`);
       setTitle(''); setSlug(''); setDescription(''); setTarget('');
       router.refresh();
     } catch (e: any) {
-      setError(e?.message || 'Failed to create campaign');
+      toast.error(e?.message || 'Failed to create campaign');
     } finally {
       setBusy(false);
     }
@@ -48,13 +50,23 @@ export function CampaignManager({ initialCampaigns }: { initialCampaigns: Campai
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
     });
-    if (res.ok) router.refresh();
+    if (res.ok) {
+      toast.success(updates.is_active === false ? 'Campaign deactivated.' : updates.is_active === true ? 'Campaign activated.' : 'Campaign updated.');
+      router.refresh();
+    } else {
+      toast.error('Failed to update campaign.');
+    }
   };
 
   const remove = async (id: string) => {
     if (!confirm('Delete this campaign? Linked donations will be kept but unlinked.')) return;
     const res = await fetch(`/api/admin/campaigns/${id}`, { method: 'DELETE' });
-    if (res.ok) router.refresh();
+    if (res.ok) {
+      toast.success('Campaign deleted.');
+      router.refresh();
+    } else {
+      toast.error('Failed to delete campaign.');
+    }
   };
 
   return (

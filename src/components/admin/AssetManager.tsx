@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileText, ImagePlus, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import type { AssetType, PublicAsset } from '@/lib/public-assets';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -48,9 +49,12 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
       form.reset();
       setAssetType('gallery');
       setNotice('File added to the public library.');
+      toast.success('File added to the public library.');
       router.refresh();
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : 'Upload failed. Please try again.');
+      const message = uploadError instanceof Error ? uploadError.message : 'Upload failed. Please try again.';
+      setError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }
@@ -71,9 +75,12 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Removal failed.');
       setNotice('File removed from the public library.');
+      toast.success('File removed from the public library.');
       router.refresh();
     } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : 'Removal failed. Please try again.');
+      const message = removeError instanceof Error ? removeError.message : 'Removal failed. Please try again.';
+      setError(message);
+      toast.error(message);
     } finally {
       setPendingDeleteId(null);
     }
@@ -138,7 +145,7 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
       <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm md:p-6" aria-labelledby="upload-title">
         <div className="mb-5">
           <h2 id="upload-title" className="font-display text-xl font-bold text-birds-green-dark">Add a public file</h2>
-          <p className="mt-1 text-sm text-gray-600">Gallery accepts JPEG, PNG, and WebP images. Resources accept PDF files. Maximum size is 4 MiB.</p>
+          <p className="mt-1 text-sm text-gray-600">Gallery accepts JPEG, PNG, and WebP images. Resources accept PDF, Word, Excel, and PowerPoint files. Maximum size is 4 MiB for images and 10 MiB for documents.</p>
         </div>
         <form onSubmit={handleUpload} className="grid gap-4 md:grid-cols-2">
           <div>
@@ -150,7 +157,7 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
             >
               <option value="gallery">Gallery photo</option>
-              <option value="resource">Partner resource (PDF)</option>
+              <option value="resource">Partner resource (document)</option>
             </select>
           </div>
           <div>
@@ -182,7 +189,9 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
               id="asset-file"
               name="file"
               type="file"
-              accept={assetType === 'gallery' ? 'image/jpeg,image/png,image/webp' : 'application/pdf'}
+              accept={assetType === 'gallery'
+                ? 'image/jpeg,image/png,image/webp'
+                : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation'}
               required
               className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-birds-cream file:px-3 file:py-2 file:font-semibold file:text-birds-green-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
             />

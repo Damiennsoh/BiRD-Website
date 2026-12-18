@@ -5,6 +5,7 @@ import { isAdminUser } from '@/lib/admin';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -29,16 +30,15 @@ export default function AdminLogin() {
     setError('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      if (error.code === 'invalid_credentials') {
-        setError('Invalid email or password.');
-      } else if (error.code === 'email_not_confirmed') {
-        setError('Please confirm your email before signing in.');
-      } else if (error.status === 429) {
-        setError('Too many sign-in attempts. Please wait and try again.');
-      } else {
-        setError('Unable to sign in right now. Please try again.');
-      }
+      const message =
+        error.code === 'invalid_credentials' ? 'Invalid email or password.'
+        : error.code === 'email_not_confirmed' ? 'Please confirm your email before signing in.'
+        : error.status === 429 ? 'Too many sign-in attempts. Please wait and try again.'
+        : 'Unable to sign in right now. Please try again.';
+      setError(message);
+      toast.error(message);
     } else {
+      toast.success('Welcome back!');
       router.push('/admin/dashboard');
       router.refresh();
     }

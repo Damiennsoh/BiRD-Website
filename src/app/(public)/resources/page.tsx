@@ -1,7 +1,21 @@
 import type { Metadata } from 'next';
 import { getDownloadUrl } from '@vercel/blob';
 import { Download, FileText } from 'lucide-react';
-import { getPublishedAssets } from '@/lib/public-assets';
+import { getPublishedAssets, type PublicAsset } from '@/lib/public-assets';
+
+const TYPE_LABELS: Record<string, string> = {
+  'application/pdf': 'PDF document',
+  'application/msword': 'Word document',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word document',
+  'application/vnd.ms-excel': 'Excel spreadsheet',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel spreadsheet',
+  'application/vnd.ms-powerpoint': 'PowerPoint presentation',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PowerPoint presentation',
+};
+
+function typeLabel(asset: PublicAsset) {
+  return TYPE_LABELS[asset.content_type] ?? 'Document';
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -35,15 +49,15 @@ export default async function ResourcesPage() {
                     <div>
                       <h2 className="font-display text-xl font-semibold text-birds-green-dark">{resource.title}</h2>
                       {resource.description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">{resource.description}</p>}
-                      <p className="mt-2 text-xs font-medium uppercase tracking-wide text-gray-500">PDF document</p>
+                      <p className="mt-2 text-xs font-medium uppercase tracking-wide text-gray-500">{typeLabel(resource)}</p>
                     </div>
                   </div>
                   <a
                     href={getDownloadUrl(resource.url)}
                     className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-birds-green px-5 py-3 font-semibold text-white transition hover:bg-birds-green-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    aria-label={`Download ${resource.title} PDF`}
+                    aria-label={`Download ${resource.title}`}
                   >
-                    Download PDF <Download aria-hidden="true" size={18} />
+                    Download <Download aria-hidden="true" size={18} />
                   </a>
                 </li>
               ))}
