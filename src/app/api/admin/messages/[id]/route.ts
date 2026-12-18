@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getAdminUser } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 export async function PATCH(
   _req: Request,
   { params }: { params: { id: string } }
