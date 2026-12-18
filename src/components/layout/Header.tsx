@@ -14,8 +14,12 @@ const navLinks = [
   { href: '/contact', label: 'Contact' },
 ];
 
-export function Header() {
+export function Header({ isAdmin }: { isAdmin: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const adminLink = {
+    href: isAdmin ? '/admin/dashboard' : '/admin/login',
+    label: isAdmin ? 'Admin' : 'Admin Login',
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">
@@ -41,15 +45,38 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href={adminLink.href}
+            className="rounded-lg border-2 border-birds-green px-4 py-2 font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+          >
+            {adminLink.label}
+          </Link>
           <Link href="/donate" className="btn-primary">Donate</Link>
         </nav>
 
-        <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-2">
+        <Link
+          href={adminLink.href}
+          className="lg:hidden rounded-md border-2 border-birds-green px-3 py-2 text-sm font-semibold text-birds-green transition hover:bg-birds-green hover:text-white"
+        >
+          {adminLink.label}
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="lg:hidden p-2"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+        >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} links={navLinks} />
+      <MobileNav
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        links={navLinks}
+      />
     </header>
   );
 }
