@@ -1,4 +1,20 @@
-import { TrendingUp, Heart, Leaf, Users } from 'lucide-react';
+import {
+  TrendingUp,
+  Heart,
+  Leaf,
+  Users,
+  PiggyBank,
+  Scale,
+  Droplets,
+  Sprout,
+  BarChart3,
+  HeartHandshake,
+  GraduationCap,
+  ShieldCheck,
+  Brain,
+  Briefcase,
+  Sparkles,
+} from 'lucide-react';
 
 const programs = [
   {
@@ -25,6 +41,19 @@ const programs = [
     desc: 'Advocating for channeling the 3% DACF and donor resources into structured business support, skills training, and seed capital for Persons with Disabilities.',
     outcomes: ['Skills training', 'Seed capital', 'Market linkage'],
   },
+];
+
+const focusAreas = [
+  { icon: PiggyBank, label: 'Rural Financial Literacy' },
+  { icon: Scale, label: 'Gender Advocacy' },
+  { icon: Droplets, label: 'Water and Sanitation' },
+  { icon: Sprout, label: 'Agric & Food Security' },
+  { icon: BarChart3, label: 'Data Collection & Analysis' },
+  { icon: HeartHandshake, label: 'Women Empowerment' },
+  { icon: GraduationCap, label: 'Education Needs' },
+  { icon: ShieldCheck, label: 'Child Protection & Rights' },
+  { icon: Brain, label: 'Mental Health' },
+  { icon: Briefcase, label: 'Business Development Training' },
 ];
 
 export default function ProgramsPage() {
@@ -54,6 +83,28 @@ export default function ProgramsPage() {
               </ul>
             </div>
           ))}
+        </div>
+      </section>
+      <section className="bg-birds-cream py-16">
+        <div className="container-custom">
+          <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> What we focus on</p>
+          <h2 className="mt-4 font-display text-3xl md:text-4xl font-bold text-birds-green-dark mb-4">Our Focus Areas</h2>
+          <p className="text-lg text-gray-700 max-w-2xl mb-10">
+            Ten interconnected focus areas guiding our work across Builsa South and beyond.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {focusAreas.map(({ icon: Icon, label }) => (
+              <div
+                key={label}
+                className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-birds-green/10 bg-white p-5 text-center shadow-sm transition hover:border-birds-green/30 hover:shadow-md"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-birds-green/10">
+                  <Icon className="text-birds-green" size={22} aria-hidden="true" />
+                </span>
+                <span className="text-sm font-semibold leading-snug text-birds-green-dark">{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>
