@@ -16,6 +16,7 @@ interface ProjectFormState {
   slug: string;
   focus: string;
   status: 'Executed' | 'Planned';
+  executedOn: string;
   caption: string;
   summary: string;
   highlights: string;
@@ -30,6 +31,7 @@ const EMPTY_FORM: ProjectFormState = {
   slug: '',
   focus: '',
   status: 'Executed',
+  executedOn: '',
   caption: '',
   summary: '',
   highlights: '',
@@ -38,6 +40,20 @@ const EMPTY_FORM: ProjectFormState = {
   imageUrl: null,
   imagePathname: null,
 };
+
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatExecutedOn(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return dateFormatter.format(date);
+}
 
 function slugify(value: string): string {
   return value
@@ -84,6 +100,7 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
       slug: project.slug,
       focus: project.focus,
       status: project.status,
+      executedOn: project.executedOn ?? '',
       caption: project.caption,
       summary: project.summary,
       highlights: project.highlights.join('\n'),
@@ -137,6 +154,7 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
     title: form.title.trim(),
     focus: form.focus.trim(),
     status: form.status,
+    executedOn: form.executedOn.trim() ? form.executedOn.trim() : null,
     caption: form.caption.trim(),
     summary: form.summary.trim(),
     imageUrl,
@@ -195,6 +213,7 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
           title: project.title,
           focus: project.focus,
           status: project.status,
+          executedOn: project.executedOn,
           caption: project.caption,
           summary: project.summary,
           imageUrl: project.imageUrl,
@@ -324,6 +343,17 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
                 <option value="Executed">Executed</option>
                 <option value="Planned">Planned</option>
               </select>
+            </div>
+            <div>
+              <label htmlFor="project-executed-on" className="mb-1.5 block text-sm font-semibold text-gray-800">
+                Date executed <span className="font-normal text-gray-500">(optional)</span>
+              </label>
+              <Input
+                id="project-executed-on"
+                type="date"
+                value={form.executedOn}
+                onChange={(event) => setForm((current) => ({ ...current, executedOn: event.target.value }))}
+              />
             </div>
             <div className="md:col-span-2">
               <label htmlFor="project-caption" className="mb-1.5 block text-sm font-semibold text-gray-800">
@@ -491,7 +521,8 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
                   )}
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {project.focus || 'No focus area'} · /projects/{project.slug}
+                  {project.focus || 'No focus area'}
+                  {formatExecutedOn(project.executedOn) ? ` · Executed ${formatExecutedOn(project.executedOn)}` : ''} · /projects/{project.slug}
                 </p>
                 <p className="mt-1 line-clamp-2 text-sm text-gray-600">{project.caption || project.summary}</p>
               </div>

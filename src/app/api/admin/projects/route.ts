@@ -16,6 +16,14 @@ const sectionSchema = z.object({
 const optionalText = (max: number) =>
   z.preprocess((value) => (value === '' || value === undefined ? null : value), z.string().max(max).nullable());
 
+const optionalDate = z.preprocess(
+  (value) => (value === '' || value === undefined ? null : value),
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date.')
+    .nullable()
+);
+
 const projectSchema = z.object({
   slug: z
     .string()
@@ -26,6 +34,7 @@ const projectSchema = z.object({
   title: z.string().trim().min(1).max(160),
   focus: z.string().trim().max(160).default(''),
   status: z.enum(['Executed', 'Planned']),
+  executedOn: optionalDate.default(null),
   caption: z.string().trim().max(400).default(''),
   summary: z.string().trim().max(1200).default(''),
   imageUrl: optionalText(1000),
@@ -46,6 +55,7 @@ function toRow(input: ProjectInput) {
     title: input.title,
     focus: input.focus,
     status: input.status,
+    executed_on: input.executedOn,
     caption: input.caption,
     summary: input.summary,
     image_url: input.imageUrl,

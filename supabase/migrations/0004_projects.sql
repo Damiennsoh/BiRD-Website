@@ -8,6 +8,7 @@ create table if not exists public.projects (
   title text not null,
   focus text not null default '',
   status text not null default 'Executed' check (status in ('Executed', 'Planned')),
+  executed_on date,
   caption text not null default '',
   summary text not null default '',
   image_url text,
@@ -21,6 +22,9 @@ create table if not exists public.projects (
 
 create index if not exists projects_featured_idx on public.projects (is_featured, sort_order);
 create index if not exists projects_status_idx on public.projects (status, sort_order);
+
+-- Safe to re-run against a table created by an earlier version of this migration.
+alter table public.projects add column if not exists executed_on date;
 
 alter table public.projects enable row level security;
 

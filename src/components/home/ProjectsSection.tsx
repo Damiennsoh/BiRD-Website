@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { cardImage } from '@/lib/images';
-import { getHomepageProjects } from '@/lib/projects';
+import { getHomepageProjects, formatExecutedOn } from '@/lib/projects';
 
 export async function ProjectsSection({ images = [] }: { images?: string[] }) {
   const featured = await getHomepageProjects();
@@ -40,6 +40,11 @@ export async function ProjectsSection({ images = [] }: { images?: string[] }) {
                     {project.focus}
                   </span>
                   <h3 className="mt-2 font-display text-lg font-bold text-birds-green-dark">{project.title}</h3>
+                  {project.status === 'Executed' && formatExecutedOn(project.executedOn) && (
+                    <p className="mt-1 text-xs font-medium text-gray-500">
+                      Executed {formatExecutedOn(project.executedOn)}
+                    </p>
+                  )}
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">{project.caption}</p>
                   <Link
                     href={`/projects/${project.slug}`}

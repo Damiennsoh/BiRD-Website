@@ -19,11 +19,11 @@ export default async function HomePage() {
   return (
     <>
       <Hero assets={galleryAssets} />
+      <ProjectsSection images={galleryImages} />
       <AboutSection />
       <Pillars images={galleryImages.slice(6, 9)} />
       <GetInvolvedSection />
       <Stats />
-      <ProjectsSection images={galleryImages} />
       <PipelineSection />
       <CTASection />
       <Footer />

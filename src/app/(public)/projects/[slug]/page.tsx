@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { getProjectBySlug } from '@/lib/projects';
+import { getProjectBySlug, formatExecutedOn } from '@/lib/projects';
 import { getPublishedAssets } from '@/lib/public-assets';
 import { cardImage } from '@/lib/images';
 
@@ -22,6 +22,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const assets = await getPublishedAssets('gallery');
   const images = assets.map((asset) => asset.url);
   const featureImage = project.imageUrl ?? cardImage(images, 0);
+  const executedLabel = project.status === 'Executed' ? formatExecutedOn(project.executedOn) : null;
 
   return (
     <>
@@ -54,6 +55,11 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           <span className="mt-6 inline-block rounded-full bg-white/15 px-4 py-1 text-sm font-semibold capitalize">
             {project.status}
           </span>
+          {executedLabel && (
+            <span className="ml-3 mt-6 inline-block rounded-full bg-white/15 px-4 py-1 text-sm font-semibold">
+              Executed {executedLabel}
+            </span>
+          )}
         </div>
       </section>
 
