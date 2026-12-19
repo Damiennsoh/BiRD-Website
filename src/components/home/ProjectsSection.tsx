@@ -1,53 +1,53 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { cardImage } from '@/lib/images';
+import { FEATURED_PROJECTS_KEY, parseStringList, resolveFeaturedProjects } from '@/lib/homepage';
+import { getSiteSettings } from '@/lib/settings';
 
-const projects = [
-  {
-    title: 'S4T group training',
-    description: 'Community banking and savings.',
-  },
-  {
-    title: 'Child and school clubs',
-    description: 'Reading and extra-curricular activities.',
-  },
-  {
-    title: 'Youth Impact (YEIC)',
-    description: 'Entrepreneurship and fintech.',
-  },
-];
+export async function ProjectsSection({ images = [] }: { images?: string[] }) {
+  const settings = await getSiteSettings();
+  const featured = resolveFeaturedProjects(parseStringList(settings[FEATURED_PROJECTS_KEY]));
 
-export function ProjectsSection({ images = [] }: { images?: string[] }) {
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
         <div className="mx-auto mb-14 max-w-2xl text-center">
-          <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> Projects</p>
+          <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> Featured projects</p>
           <h2 className="mt-4 font-display text-3xl font-bold text-birds-green-dark md:text-4xl">
-            Help us build a better future
+            Projects already delivering change
           </h2>
+          <p className="mt-4 text-gray-600">
+            Selected projects we have executed with communities across Builsa South.
+          </p>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
-          {projects.map((project, index) => (
-            <article key={project.title} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
-              <Image
-                src={cardImage(images, index)}
-                alt={project.title}
-                width={800}
-                height={600}
-                sizes="(min-width: 768px) 33vw, 100vw"
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div className="p-6 text-center">
-                <h3 className="font-display text-lg font-bold text-birds-green-dark">{project.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                  {project.description}{' '}
-                  <span className="font-semibold text-birds-green-dark">Executed.</span>
-                </p>
-                <div className="mt-5">
-                  <Link href="/donate" className="btn-gold">Support this work</Link>
-                </div>
+          {featured.map((project) => (
+            <article
+              key={project.slug}
+              className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition hover:shadow-md"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <Image
+                  src={cardImage(images, project.imageIndex)}
+                  alt={project.title}
+                  fill
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-6">
+                <span className="text-xs font-semibold uppercase tracking-wide text-birds-green">
+                  {project.focus}
+                </span>
+                <h3 className="mt-2 font-display text-lg font-bold text-birds-green-dark">{project.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">{project.caption}</p>
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="mt-5 inline-flex items-center gap-1 font-semibold text-birds-green-dark transition hover:text-birds-green"
+                >
+                  Read more <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </div>
             </article>
           ))}

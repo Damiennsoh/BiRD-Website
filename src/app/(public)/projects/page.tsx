@@ -1,4 +1,6 @@
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { projects as projectDetails } from '@/lib/projects';
 
 const projects = [
   { title: 'S4T Group Training', focus: 'Community Banking & Savings', status: 'Executed' },
@@ -31,15 +33,26 @@ export default function ProjectsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {projects.map((p, i) => (
-                    <tr key={p.title} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                      <td className="p-4 font-medium text-birds-green-dark">{p.title}</td>
-                      <td className="p-4 text-gray-600">{p.focus}</td>
-                      <td className="p-4">
-                        <Badge variant={p.status === 'Executed' ? 'success' : 'warning'}>{p.status}</Badge>
-                      </td>
-                    </tr>
-                  ))}
+                  {projects.map((p, i) => {
+                    const detail = projectDetails.find((project) => project.title === p.title);
+                    return (
+                      <tr key={p.title} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                        <td className="p-4 font-medium text-birds-green-dark">
+                          {detail ? (
+                            <Link href={`/projects/${detail.slug}`} className="hover:text-birds-green hover:underline">
+                              {p.title}
+                            </Link>
+                          ) : (
+                            p.title
+                          )}
+                        </td>
+                        <td className="p-4 text-gray-600">{p.focus}</td>
+                        <td className="p-4">
+                          <Badge variant={p.status === 'Executed' ? 'success' : 'warning'}>{p.status}</Badge>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

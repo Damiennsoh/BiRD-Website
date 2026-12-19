@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, Home, LogOut } from 'lucide-react';
+import { LayoutDashboard, Mail, Images, Megaphone, CircleDollarSign, Settings, Home, LogOut, Star } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
@@ -11,6 +11,7 @@ const links = [
   { href: '/admin/donations', label: 'Donations', icon: CircleDollarSign },
   { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
   { href: '/admin/assets', label: 'Gallery & Resources', icon: Images },
+  { href: '/admin/featured', label: 'Homepage Features', icon: Star },
   { href: '/admin/settings', label: 'Site Settings', icon: Settings },
 ];
 

@@ -17,12 +17,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero assets={galleryAssets} />
       <AboutSection />
       <Pillars images={galleryImages.slice(0, 3)} />
       <GetInvolvedSection />
       <Stats />
-      <ProjectsSection images={galleryImages.slice(3, 6)} />
+      <ProjectsSection images={galleryImages} />
       <PipelineSection />
       <GallerySection assets={galleryAssets} />
       <CTASection />
