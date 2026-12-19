@@ -5,7 +5,7 @@ import { getSiteSettings } from '@/lib/settings';
 export async function Footer() {
   const s = await getSiteSettings();
   const address = s.address || 'Fumbisi, Builsa South District, Upper East Region, Ghana';
-  const phone = s.contact_phone || '020 666 1039';
+  const phone = s.contact_phone || '0244 382 695';
   const email = s.contact_email || 'info@birdsghana.org';
 
   return (

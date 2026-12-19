@@ -1,7 +1,7 @@
 const stats = [
   { value: '70+', label: 'communities reached' },
-  { value: '70%', label: 'women representation in S4T' },
-  { value: '100%', label: 'community-led ownership' },
+  { value: '1500+', label: 'individuals mobilized' },
+  { value: '800+', label: 'S4T groups formed' },
 ];
 
 export function Stats() {

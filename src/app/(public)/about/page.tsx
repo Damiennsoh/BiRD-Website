@@ -27,14 +27,14 @@ export default async function AboutPage() {
                 <h3 className="font-display text-2xl font-bold text-birds-green-dark mb-3">Our Vision</h3>
                 <p className="text-gray-700">
                   {s.vision_statement ||
-                    'To foster sustainable, resilient communities empowered by knowledge, social innovation, and active civic engagement—where every child thrives in a peaceful, safe, and economically empowered environment.'}
+                    'A resilient, self-sustaining Builsa South and beyond where every child thrives in a peaceful, safe, and economically empowered community.'}
                 </p>
               </div>
               <div className="bg-birds-gold/10 p-8 rounded-2xl border-l-4 border-birds-gold">
                 <h3 className="font-display text-2xl font-bold text-birds-green-dark mb-3">Our Mission</h3>
                 <p className="text-gray-700">
                   {s.mission_statement ||
-                    'To drive meaningful social change through grassroots outreach, evidence-based programs, and community-centered social work—empowering communities today while expanding our impact nationwide.'}
+                    'Driving community-led development through sustainable programmes and interventions.'}
                 </p>
               </div>
             </div>

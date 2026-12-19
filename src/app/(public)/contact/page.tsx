@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function ContactPage() {
   const s = await getSiteSettings();
   const address = s.address || 'Naa Gamni Fuel Station, Same Within Radio Fumbisi, P.O. Box 3, Builsa South, Upper East, Ghana';
-  const phone = s.contact_phone || '020 666 1039 | 0244 382 695';
+  const phone = s.contact_phone || '0244 382 695';
   const email = s.contact_email || 'info@birdsghana.org';
 
   return (

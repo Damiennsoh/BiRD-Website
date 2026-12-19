@@ -524,7 +524,7 @@ export function Footer() {
           <h4 className="font-semibold mb-4">Contact</h4>
           <ul className="space-y-3 text-sm text-gray-300">
             <li className="flex gap-2"><MapPin size={16} className="shrink-0 mt-0.5" /> Fumbisi, Builsa South, Upper East, Ghana</li>
-            <li className="flex gap-2"><Phone size={16} className="shrink-0 mt-0.5" /> 020 666 1039</li>
+            <li className="flex gap-2"><Phone size={16} className="shrink-0 mt-0.5" /> 0244 382 695</li>
             <li className="flex gap-2"><Mail size={16} className="shrink-0 mt-0.5" /> info@birdsghana.org</li>
           </ul>
         </div>
@@ -946,7 +946,7 @@ export default function ContactPage() {
                 <Phone className="text-birds-green shrink-0" size={24} />
                 <div>
                   <div className="font-semibold">Phone</div>
-                  <div className="text-gray-600">020 666 1039 | 0244 382 695</div>
+                  <div className="text-gray-600">0244 382 695</div>
                 </div>
               </div>
               <div className="flex gap-4">
