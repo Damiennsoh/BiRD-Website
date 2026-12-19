@@ -5,8 +5,9 @@ import { GetInvolvedSection } from '@/components/home/GetInvolvedSection';
 import { Stats } from '@/components/home/Stats';
 import { ProjectsSection } from '@/components/home/ProjectsSection';
 import { PipelineSection } from '@/components/home/PipelineSection';
-import { GallerySection } from '@/components/home/GallerySection';
 import { CTASection } from '@/components/home/CTASection';
+import { Footer } from '@/components/layout/Footer';
+import { BackToTop } from '@/components/layout/BackToTop';
 import { getPublishedAssets } from '@/lib/public-assets';
 
 export const dynamic = 'force-dynamic';
@@ -19,13 +20,14 @@ export default async function HomePage() {
     <>
       <Hero assets={galleryAssets} />
       <AboutSection />
-      <Pillars images={galleryImages.slice(0, 3)} />
+      <Pillars images={galleryImages.slice(6, 9)} />
       <GetInvolvedSection />
       <Stats />
       <ProjectsSection images={galleryImages} />
       <PipelineSection />
-      <GallerySection assets={galleryAssets} />
       <CTASection />
+      <Footer />
+      <BackToTop />
     </>
   );
 }

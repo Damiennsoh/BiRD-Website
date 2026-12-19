@@ -1,5 +1,4 @@
 import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { getAdminUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +10,6 @@ export default async function PublicLayout({ children }: { children: React.React
     <>
       <Header isAdmin={Boolean(adminUser)} />
       <main className="min-h-screen">{children}</main>
-      <Footer />
     </>
   );
 }

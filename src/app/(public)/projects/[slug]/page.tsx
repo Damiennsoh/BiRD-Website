@@ -25,16 +25,17 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   return (
     <>
-      <section className="relative overflow-hidden bg-birds-green-dark py-20 text-white">
+      <section className="relative flex min-h-[440px] items-center overflow-hidden bg-birds-green-dark py-24 text-white md:min-h-[560px] md:py-32">
         <Image
           src={featureImage}
           alt={project.title}
           fill
           priority
           sizes="100vw"
-          className="object-cover opacity-25"
+          className="object-cover object-center opacity-30"
         />
-        <div className="container-custom relative">
+        <div className="absolute inset-0 bg-gradient-to-r from-birds-green-dark/90 via-birds-green-dark/70 to-birds-green-dark/30" />
+        <div className="container-custom relative w-full">
           <Link
             href="/projects"
             className="inline-flex items-center gap-1 text-sm text-white/80 transition hover:text-white"
