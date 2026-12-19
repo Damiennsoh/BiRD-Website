@@ -51,6 +51,11 @@ const uploadSchema = z.object({
   description: z.string().trim().max(500).default(''),
 });
 const deleteSchema = z.object({ id: z.string().uuid() });
+const updateSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).default(''),
+});
 
 function safeFileName(originalName: string, contentType: string): string {
   const baseName = originalName
@@ -164,6 +169,107 @@ export async function POST(request: Request) {
     console.error('[assets] Upload failed:', error);
     return NextResponse.json({ error: 'The upload could not be completed.' }, { status: 500 });
   }
+}
+
+export async function PATCH(request: Request) {
+  const user = await getAdminUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!isTrustedAppOrigin(request)) return NextResponse.json({ error: 'Untrusted request origin' }, { status: 403 });
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ error: 'Invalid update request' }, { status: 400 });
+  }
+
+  const parsed = updateSchema.safeParse({
+    id: formData.get('id'),
+    title: formData.get('title'),
+    description: formData.get('description') ?? '',
+  });
+  if (!parsed.success) return NextResponse.json({ error: 'Add a title before saving your changes.' }, { status: 400 });
+
+  const { id, title, description } = parsed.data;
+  const supabase = createAdminClient();
+  const { data: asset, error: lookupError } = await supabase
+    .from('public_assets')
+    .select('id, asset_type, pathname')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (lookupError) {
+    console.error('[assets] Failed to find asset for update:', lookupError);
+    return NextResponse.json({ error: 'The file could not be updated.' }, { status: 500 });
+  }
+  if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 });
+
+  const assetType = asset.asset_type === 'gallery' ? 'gallery' : 'resource';
+  const updates: Record<string, unknown> = { title, description };
+  let replacedPathname: string | null = null;
+
+  const file = formData.get('file');
+  if (file instanceof File && file.size > 0) {
+    const allowedTypes = ALLOWED_TYPES[assetType] as readonly string[];
+    const maxSize = DOCUMENT_TYPES.has(file.type) ? MAX_DOCUMENT_SIZE : MAX_IMAGE_SIZE;
+    if (!allowedTypes.includes(file.type) || file.size > maxSize) {
+      return NextResponse.json({
+        error: assetType === 'gallery'
+          ? 'Gallery photos must be JPEG, PNG, or WebP images no larger than 4 MiB.'
+          : 'Resources must be PDF, Word, Excel, or PowerPoint files no larger than 10 MiB.',
+      }, { status: 400 });
+    }
+    if (!(await hasValidSignature(file, file.type))) {
+      return NextResponse.json({ error: 'The selected file content does not match its file type.' }, { status: 400 });
+    }
+
+    const fileName = safeFileName(file.name, file.type);
+    const pathname = `${assetType === 'gallery' ? 'gallery' : 'resources'}/${randomUUID()}-${fileName}`;
+
+    let blob;
+    try {
+      blob = await put(pathname, file, {
+        access: 'public',
+        addRandomSuffix: false,
+        allowOverwrite: false,
+        contentType: file.type,
+        maximumSizeInBytes: maxSize,
+      });
+    } catch (error) {
+      console.error('[assets] Replacement upload failed:', error);
+      return NextResponse.json({ error: 'The replacement file could not be uploaded.' }, { status: 500 });
+    }
+
+    updates.url = blob.url;
+    updates.pathname = blob.pathname;
+    updates.file_name = fileName;
+    updates.content_type = file.type;
+    updates.size_bytes = file.size;
+    replacedPathname = asset.pathname;
+  }
+
+  const { error: updateError } = await supabase.from('public_assets').update(updates).eq('id', id);
+  if (updateError) {
+    if (typeof updates.pathname === 'string') {
+      await del(updates.pathname).catch((cleanupError) => {
+        console.error('[assets] Failed to clean up an orphaned replacement upload:', cleanupError);
+      });
+    }
+    console.error('[assets] Failed to update asset metadata:', updateError);
+    return NextResponse.json({ error: 'The file could not be updated.' }, { status: 500 });
+  }
+
+  if (replacedPathname && replacedPathname !== updates.pathname) {
+    const expectedPrefix = assetType === 'gallery' ? 'gallery/' : 'resources/';
+    if (replacedPathname.startsWith(expectedPrefix)) {
+      await del(replacedPathname).catch((error) => {
+        console.error('[assets] Failed to delete a replaced file from storage:', error);
+      });
+    }
+  }
+
+  revalidatePublicAssetPages();
+  return NextResponse.json({ success: true });
 }
 
 export async function DELETE(request: Request) {

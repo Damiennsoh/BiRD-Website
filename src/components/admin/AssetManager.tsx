@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileText, ImagePlus, Trash2, Upload } from 'lucide-react';
+import { FileText, ImagePlus, Pencil, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import type { AssetType, PublicAsset } from '@/lib/public-assets';
@@ -21,11 +21,19 @@ function formatFileSize(size: number) {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const FILE_ACCEPT: Record<AssetType, string> = {
+  gallery: 'image/jpeg,image/png,image/webp',
+  resource:
+    '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation',
+};
+
 export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }) {
   const router = useRouter();
   const [assetType, setAssetType] = useState<AssetType>('gallery');
   const [uploading, setUploading] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -86,6 +94,34 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
     }
   };
 
+  const handleEditSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const file = formData.get('file');
+    if (file instanceof File && file.size === 0) formData.delete('file');
+
+    setError('');
+    setNotice('');
+    setSavingEdit(true);
+
+    try {
+      const response = await fetch('/api/admin/assets', { method: 'PATCH', body: formData });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Update failed.');
+
+      setEditingId(null);
+      setNotice('Gallery item updated.');
+      toast.success('Gallery item updated.');
+      router.refresh();
+    } catch (updateError) {
+      const message = updateError instanceof Error ? updateError.message : 'Update failed. Please try again.';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const renderAssetList = (assets: PublicAsset[], type: AssetType) => (
     <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm md:p-6" aria-labelledby={`${type}-assets-title`}>
       <div className="mb-5 flex items-start justify-between gap-4">
@@ -100,34 +136,100 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
 
       {assets.length > 0 ? (
         <ul className="flex flex-col divide-y divide-gray-100">
-          {assets.map((asset) => (
-            <li key={asset.id} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-              {type === 'gallery' ? (
-                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-md bg-birds-cream">
-                  <Image src={asset.url} alt="" fill sizes="80px" className="object-cover" />
-                </div>
-              ) : (
-                <span className="rounded-md bg-birds-cream p-3 text-birds-green-dark" aria-hidden="true"><FileText size={20} /></span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="break-words font-semibold text-gray-900">{asset.title}</p>
-                <p className="mt-1 text-xs text-gray-500">{asset.file_name} · {formatFileSize(asset.size_bytes)} · {dateFormatter.format(new Date(asset.created_at))}</p>
-                {!asset.is_published && <p className="mt-1 text-xs font-semibold text-gray-600">Hidden from public</p>}
+          {assets.map((asset) => {
+            const isEditing = editingId === asset.id;
+            const thumbnail = type === 'gallery' ? (
+              <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-md bg-birds-cream">
+                <Image src={asset.url} alt="" fill sizes="80px" className="object-cover" />
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => handleRemove(asset)}
-                disabled={pendingDeleteId === asset.id}
-                aria-label={`Remove ${asset.title}`}
-                className="shrink-0 text-birds-green-dark hover:bg-birds-cream"
-              >
-                <Trash2 aria-hidden="true" size={17} />
-                <span className="sr-only">{pendingDeleteId === asset.id ? 'Removing' : 'Remove'}</span>
-              </Button>
-            </li>
-          ))}
+            ) : (
+              <span className="rounded-md bg-birds-cream p-3 text-birds-green-dark" aria-hidden="true"><FileText size={20} /></span>
+            );
+
+            return (
+              <li key={asset.id} className="py-4 first:pt-0 last:pb-0">
+                {isEditing ? (
+                  <form onSubmit={handleEditSubmit} className="flex flex-col gap-4 rounded-lg bg-gray-50 p-4">
+                    <input type="hidden" name="id" value={asset.id} />
+                    <div className="flex items-start gap-4">
+                      {thumbnail}
+                      <div className="grid min-w-0 flex-1 gap-3">
+                        <div>
+                          <label htmlFor={`edit-title-${asset.id}`} className="mb-1 block text-sm font-semibold text-gray-800">Title</label>
+                          <input
+                            id={`edit-title-${asset.id}`}
+                            name="title"
+                            defaultValue={asset.title}
+                            required
+                            maxLength={120}
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor={`edit-description-${asset.id}`} className="mb-1 block text-sm font-semibold text-gray-800">Caption <span className="font-normal text-gray-500">(optional)</span></label>
+                          <textarea
+                            id={`edit-description-${asset.id}`}
+                            name="description"
+                            defaultValue={asset.description}
+                            maxLength={500}
+                            rows={2}
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor={`edit-file-${asset.id}`} className="mb-1 block text-sm font-semibold text-gray-800">Replace file <span className="font-normal text-gray-500">(optional)</span></label>
+                          <input
+                            id={`edit-file-${asset.id}`}
+                            name="file"
+                            type="file"
+                            accept={FILE_ACCEPT[type]}
+                            className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-birds-cream file:px-3 file:py-1.5 file:font-semibold file:text-birds-green-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button type="submit" size="sm" disabled={savingEdit}>{savingEdit ? 'Saving…' : 'Save changes'}</Button>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setEditingId(null)} disabled={savingEdit}>Cancel</Button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="flex items-start gap-4">
+                    {thumbnail}
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold text-gray-900">{asset.title}</p>
+                      {asset.description && <p className="mt-0.5 break-words text-sm text-gray-600">{asset.description}</p>}
+                      <p className="mt-1 text-xs text-gray-500">{asset.file_name} · {formatFileSize(asset.size_bytes)} · {dateFormatter.format(new Date(asset.created_at))}</p>
+                      {!asset.is_published && <p className="mt-1 text-xs font-semibold text-gray-600">Hidden from public</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => { setEditingId(asset.id); setError(''); setNotice(''); }}
+                        aria-label={`Edit ${asset.title}`}
+                        className="text-birds-green-dark hover:bg-birds-cream"
+                      >
+                        <Pencil aria-hidden="true" size={17} />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleRemove(asset)}
+                        disabled={pendingDeleteId === asset.id}
+                        aria-label={`Remove ${asset.title}`}
+                        className="text-birds-green-dark hover:bg-birds-cream"
+                      >
+                        <Trash2 aria-hidden="true" size={17} />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="rounded-lg bg-gray-50 p-5 text-sm text-gray-600">No {type === 'gallery' ? 'photos' : 'documents'} have been added yet.</p>
@@ -189,9 +291,7 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
               id="asset-file"
               name="file"
               type="file"
-              accept={assetType === 'gallery'
-                ? 'image/jpeg,image/png,image/webp'
-                : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation'}
+              accept={FILE_ACCEPT[assetType]}
               required
               className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-birds-cream file:px-3 file:py-2 file:font-semibold file:text-birds-green-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-birds-green"
             />
@@ -204,7 +304,7 @@ export function AssetManager({ initialAssets }: { initialAssets: PublicAsset[] }
         </form>
         {error && <p role="alert" className="mt-4 rounded-lg bg-birds-cream p-3 text-sm font-medium text-birds-green-dark">{error}</p>}
         {notice && <p role="status" className="mt-4 rounded-lg bg-birds-cream p-3 text-sm font-medium text-birds-green-dark">{notice}</p>}
-        <p className="mt-4 text-xs leading-relaxed text-gray-500">Uploaded files are publicly accessible. Only add photos and documents approved for public sharing. Removing a built-in photo removes it from the gallery listing; uploaded files are also deleted from Blob storage.</p>
+        <p className="mt-4 text-xs leading-relaxed text-gray-500">Uploaded files are publicly accessible. Only add photos and documents approved for public sharing. Use the edit button on any listed item to change its title or caption, or to replace the file. Removing a built-in photo removes it from the gallery listing; uploaded files are also deleted from Blob storage.</p>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-2">
