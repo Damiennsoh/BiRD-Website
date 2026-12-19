@@ -12,7 +12,6 @@ const navLinks = [
   { href: '/projects', label: 'Projects' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/resources', label: 'Resources' },
-  { href: '/get-involved', label: 'Get involved' },
   { href: '/contact', label: 'Contact us' },
 ];
 
