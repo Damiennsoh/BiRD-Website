@@ -13,15 +13,16 @@ export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const galleryAssets = await getPublishedAssets('gallery');
+  const galleryImages = galleryAssets.map((asset) => asset.url);
 
   return (
     <>
       <Hero />
       <AboutSection />
-      <Pillars />
+      <Pillars images={galleryImages.slice(0, 3)} />
       <GetInvolvedSection />
       <Stats />
-      <ProjectsSection />
+      <ProjectsSection images={galleryImages.slice(3, 6)} />
       <PipelineSection />
       <GallerySection assets={galleryAssets} />
       <CTASection />

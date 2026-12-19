@@ -1,33 +1,24 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
-import { generatedImage } from '@/lib/images';
+import { cardImage } from '@/lib/images';
 
 const projects = [
   {
     title: 'S4T group training',
     description: 'Community banking and savings.',
-    image: generatedImage(
-      'Community banking training session with rural African women and a facilitator pointing at a chalkboard in northern Ghana, documentary photography',
-    ),
   },
   {
     title: 'Child and school clubs',
     description: 'Reading and extra-curricular activities.',
-    image: generatedImage(
-      'African children in a school club doing reading and extra-curricular activities under a tree in rural Ghana, documentary photography',
-    ),
   },
   {
     title: 'Youth Impact (YEIC)',
     description: 'Entrepreneurship and fintech.',
-    image: generatedImage(
-      'Young African entrepreneurs at a business and fintech training workshop with laptops in northern Ghana, documentary photography',
-    ),
   },
 ];
 
-export function ProjectsSection() {
+export function ProjectsSection({ images = [] }: { images?: string[] }) {
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
@@ -38,14 +29,13 @@ export function ProjectsSection() {
           </h2>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
-          {projects.map((project) => (
+          {projects.map((project, index) => (
             <article key={project.title} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
               <Image
-                src={project.image}
+                src={cardImage(images, index)}
                 alt={project.title}
                 width={800}
                 height={600}
-                unoptimized
                 sizes="(min-width: 768px) 33vw, 100vw"
                 className="aspect-[4/3] w-full object-cover"
               />

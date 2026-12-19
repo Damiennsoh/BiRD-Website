@@ -1,17 +1,10 @@
-export type ImageSize =
-  | 'square_hd'
-  | 'square'
-  | 'portrait_4_3'
-  | 'portrait_16_9'
-  | 'landscape_4_3'
-  | 'landscape_16_9';
+/** Photographs bundled with the site, used when the gallery has no published photos yet. */
+export const FALLBACK_PHOTOS = ['/images/community-group.jpg', '/images/team-workshop.jpg'];
 
 /**
- * Builds a URL for the platform image generation service from a text prompt.
- * Used for illustrative homepage artwork until real community photography is uploaded.
+ * Picks the photo for a homepage card. Uses the published gallery photo at
+ * `index` when available, otherwise cycles through the bundled photos.
  */
-export function generatedImage(prompt: string, size: ImageSize = 'landscape_4_3'): string {
-  return `https://coresg-normal.trae.ai/api/ide/v1/tool_text_to_image?prompt=${encodeURIComponent(
-    prompt,
-  )}&image_size=${size}`;
+export function cardImage(images: string[], index: number): string {
+  return images[index] ?? FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length];
 }

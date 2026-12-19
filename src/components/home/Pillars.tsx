@@ -1,32 +1,23 @@
 import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
-import { generatedImage } from '@/lib/images';
+import { cardImage } from '@/lib/images';
 
 const impacts = [
   {
     title: 'Economic resilience',
     description: 'Savings groups, DreamSave and women-led micro-enterprises.',
-    image: generatedImage(
-      'Group of rural African women in colourful dresses sitting in a circle under a tree during a community savings group meeting in northern Ghana, holding notebooks, warm afternoon light, documentary photography',
-    ),
   },
   {
     title: 'Child well-being',
     description: 'Child Protection Committees and school retention.',
-    image: generatedImage(
-      'African schoolchildren in uniforms reading books together in a bright classroom in rural Ghana, smiling, natural light, documentary photography',
-    ),
   },
   {
     title: 'Climate and WASH',
     description: 'Conservation farming and safe drinking water.',
-    image: generatedImage(
-      'Rural African smallholder farmers standing beside a green field and a hand water pump in northern Ghana, clear sky, documentary photography',
-    ),
   },
 ];
 
-export function Pillars() {
+export function Pillars({ images = [] }: { images?: string[] }) {
   return (
     <section className="section-padding bg-birds-cream">
       <div className="container-custom">
@@ -37,14 +28,13 @@ export function Pillars() {
           </h2>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
-          {impacts.map((item) => (
+          {impacts.map((item, index) => (
             <article key={item.title} className="overflow-hidden rounded-2xl bg-white shadow-sm">
               <Image
-                src={item.image}
+                src={cardImage(images, index)}
                 alt={item.title}
                 width={800}
                 height={600}
-                unoptimized
                 sizes="(min-width: 768px) 33vw, 100vw"
                 className="aspect-[4/3] w-full object-cover"
               />
