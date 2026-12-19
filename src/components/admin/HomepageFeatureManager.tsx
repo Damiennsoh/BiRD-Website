@@ -7,34 +7,20 @@ import { CheckCircle2, Circle, ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { FEATURED_PROJECTS_KEY, HERO_CAROUSEL_KEY } from '@/lib/homepage';
+import { HERO_CAROUSEL_KEY } from '@/lib/homepage';
 import type { PublicAsset } from '@/lib/public-assets';
-
-interface ProjectOption {
-  slug: string;
-  title: string;
-  focus: string;
-}
 
 interface HomepageFeatureManagerProps {
   assets: PublicAsset[];
-  projects: ProjectOption[];
   initialCarouselIds: string[];
-  initialFeaturedSlugs: string[];
 }
 
 function toggleValue(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-export function HomepageFeatureManager({
-  assets,
-  projects,
-  initialCarouselIds,
-  initialFeaturedSlugs,
-}: HomepageFeatureManagerProps) {
+export function HomepageFeatureManager({ assets, initialCarouselIds }: HomepageFeatureManagerProps) {
   const [carouselIds, setCarouselIds] = useState<string[]>(initialCarouselIds);
-  const [featuredSlugs, setFeaturedSlugs] = useState<string[]>(initialFeaturedSlugs);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
@@ -45,18 +31,13 @@ export function HomepageFeatureManager({
       const response = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          settings: {
-            [HERO_CAROUSEL_KEY]: JSON.stringify(orderedIds),
-            [FEATURED_PROJECTS_KEY]: JSON.stringify(featuredSlugs),
-          },
-        }),
+        body: JSON.stringify({ settings: { [HERO_CAROUSEL_KEY]: JSON.stringify(orderedIds) } }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Failed to save homepage features.');
-      toast.success('Homepage features saved.');
+      if (!response.ok) throw new Error(result.error || 'Failed to save the hero carousel.');
+      toast.success('Hero carousel saved.');
     } catch (saveError) {
-      const message = saveError instanceof Error ? saveError.message : 'Failed to save homepage features.';
+      const message = saveError instanceof Error ? saveError.message : 'Failed to save the hero carousel.';
       toast.error(message);
     } finally {
       setSaving(false);
@@ -68,8 +49,8 @@ export function HomepageFeatureManager({
       <div>
         <h1 className="font-display text-3xl font-bold text-birds-green-dark">Homepage features</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600">
-          Choose the photos that rotate in the hero banner and tick the executed projects shown in the homepage
-          Featured Projects section. Leave a list empty to use the site defaults.
+          Choose the photos that rotate in the hero banner, and manage the projects shown in the homepage Featured
+          Projects section below.
         </p>
       </div>
 
@@ -125,47 +106,13 @@ export function HomepageFeatureManager({
             first.
           </p>
         )}
-      </section>
 
-      <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm md:p-6" aria-labelledby="projects-title">
-        <div className="mb-5">
-          <h2 id="projects-title" className="font-display text-xl font-bold text-birds-green-dark">
-            Featured projects
-          </h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Tick the executed projects to show in the homepage Featured Projects section. With none ticked, all
-            executed projects are shown.
-          </p>
+        <div className="mt-6 flex items-center gap-4">
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? 'Saving…' : 'Save hero carousel'}
+          </Button>
         </div>
-
-        <ul className="flex flex-col divide-y divide-gray-100">
-          {projects.map((project) => {
-            const selected = featuredSlugs.includes(project.slug);
-            return (
-              <li key={project.slug}>
-                <label className="flex cursor-pointer items-center gap-3 py-3">
-                  <input
-                    type="checkbox"
-                    checked={selected}
-                    onChange={() => setFeaturedSlugs((current) => toggleValue(current, project.slug))}
-                    className="h-4 w-4 rounded border-gray-300 text-birds-green focus:ring-birds-green"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-gray-900">{project.title}</span>
-                    <span className="block text-xs text-gray-500">{project.focus}</span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
       </section>
-
-      <div className="flex items-center gap-4">
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving…' : 'Save homepage features'}
-        </Button>
-      </div>
     </div>
   );
 }

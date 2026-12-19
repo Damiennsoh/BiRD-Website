@@ -1,17 +1,12 @@
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { projects as projectDetails } from '@/lib/projects';
+import { getProjects } from '@/lib/projects';
 
-const projects = [
-  { title: 'S4T Group Training', focus: 'Community Banking & Savings', status: 'Executed' },
-  { title: 'Youth Impact (YEIC)', focus: 'Entrepreneurship & Fintech', status: 'Executed' },
-  { title: 'Child/School Clubs', focus: 'Reading & Extra-Curricular', status: 'Executed' },
-  { title: 'Community Dialogue', focus: 'Environment & Land Equity', status: 'Planned' },
-  { title: 'Green Flame Builsa', focus: 'Energy Efficient Stoves', status: 'Planned' },
-  { title: 'Vocational Excellence', focus: 'Certified TVET Skills', status: 'Planned' },
-];
+export const dynamic = 'force-dynamic';
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   return (
     <>
       <section className="bg-birds-cream py-16">
@@ -33,26 +28,26 @@ export default function ProjectsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {projects.map((p, i) => {
-                    const detail = projectDetails.find((project) => project.title === p.title);
-                    return (
-                      <tr key={p.title} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                        <td className="p-4 font-medium text-birds-green-dark">
-                          {detail ? (
-                            <Link href={`/projects/${detail.slug}`} className="hover:text-birds-green hover:underline">
-                              {p.title}
-                            </Link>
-                          ) : (
-                            p.title
-                          )}
-                        </td>
-                        <td className="p-4 text-gray-600">{p.focus}</td>
-                        <td className="p-4">
-                          <Badge variant={p.status === 'Executed' ? 'success' : 'warning'}>{p.status}</Badge>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {projects.map((project, index) => (
+                    <tr key={project.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                      <td className="p-4 font-medium text-birds-green-dark">
+                        <Link href={`/projects/${project.slug}`} className="hover:text-birds-green hover:underline">
+                          {project.title}
+                        </Link>
+                      </td>
+                      <td className="p-4 text-gray-600">{project.focus}</td>
+                      <td className="p-4">
+                        <Badge variant={project.status === 'Executed' ? 'success' : 'warning'}>{project.status}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                  {projects.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center text-gray-600">
+                        Projects will appear here once they are added in the admin dashboard.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

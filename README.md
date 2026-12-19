@@ -52,6 +52,8 @@ Copy `.env.local.example` for the full template. In Vercel, connect the Supabase
 
 Apply `supabase/migrations/0001_init.sql` through your team’s database migration workflow. It creates the `messages`, `donations`, and `site_settings` tables with row-level security enabled.
 
+Apply `supabase/migrations/0004_projects.sql` to create the `projects` table and seed the initial projects. It powers the editable projects in **Admin → Homepage Features** (`/admin/featured`): projects ticked as featured appear on the homepage, while every project is listed on the public `/projects` page.
+
 The gallery and resources features also require a `public_assets` table with the fields used in `src/lib/public-assets.ts` (`id`, `asset_type`, `title`, `description`, `url`, `pathname`, `file_name`, `content_type`, `size_bytes`, `is_published`, and `created_at`). The app currently relies on this table, but its creation is not represented in the repository’s migration files. Before using these features with a separate Supabase project, provision the table, enable RLS, and limit access to trusted server-side operations.
 
 Uploaded gallery files must be JPEG, PNG, or WebP; resource files must be PDFs. Uploads are limited to 4 MiB and are publicly accessible, so only publish approved materials.
