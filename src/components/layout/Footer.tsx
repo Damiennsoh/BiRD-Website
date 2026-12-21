@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Youtube } from 'lucide-react';
+import { Mail, Phone, MapPin, Facebook, Youtube } from 'lucide-react';
 import { getSiteSettings } from '@/lib/settings';
 
 function TikTokIcon({ size = 20 }: { size?: number }) {
@@ -13,6 +13,7 @@ function TikTokIcon({ size = 20 }: { size?: number }) {
 const socialLinks = [
   { label: 'YouTube', href: 'https://www.youtube.com/@BiRDSGhana', icon: <Youtube size={20} aria-hidden="true" /> },
   { label: 'TikTok', href: 'https://www.tiktok.com/@birdsghana', icon: <TikTokIcon /> },
+  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597842121281', icon: <Facebook size={20} aria-hidden="true" /> },
 ];
 
 export async function Footer() {
